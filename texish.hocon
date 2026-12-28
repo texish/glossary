@@ -3,5 +3,5 @@ package {
   version = "1.0.0"
   license = "ISC"
   texish = "0.0.4"
-  description = "Terms and abbreviations"
+  description = "A list of the terms and abbreviations that a document uses"
 }
