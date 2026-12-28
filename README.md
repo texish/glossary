@@ -6,7 +6,13 @@
 \use{glossary}
 ```
 
-It needs [`document`](document.md), or a package made on it, as `book` is.
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add glossary
+```
+
+It needs [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md), or a package made on it, as `book` is.
 
 ## A small example
 
@@ -81,7 +87,7 @@ where none are given.
 
 This prints: Member of Parliament; Members of Parliament (MPs); MPs; Members of Parliament (MPs).
 
-`\resetterms` has every term begin again with its first use, and `\set acronymbychapter {on}` does so for abbreviations at each chapter of a [`book`](book.md).
+`\resetterms` has every term begin again with its first use, and `\set acronymbychapter {on}` does so for abbreviations at each chapter of a [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md).
 
 ## The lists
 
@@ -104,7 +110,7 @@ The \term{tide} is out.
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -127,7 +133,7 @@ The \term{tide} is out.
 | `glossarygroupabove`, `\glossarygroupstyle`, `\glossarygrouplayout letter` | the space above a letter, its look and arrangement | 8pt plus 3pt; as in an index |
 | `\glossaryname`, `\acronymsname` | the headings | Glossary, Abbreviations |
 
-The order is that of the language, as in [an index](document.md#the-index). The look of the note is that of `\headnotestyle` in `document`.
+The order is that of the language, as in [an index](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md#the-index). The look of the note is that of `\headnotestyle` in `document`.
 
 ## Messages
 

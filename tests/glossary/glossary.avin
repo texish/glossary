@@ -1,7 +1,21 @@
-module tests.packages.text
+module glossary
 
 // The `glossary` package: terms described once, marked where they are used, and listed with the pages of their use.
-import tests.engine.assertNear
+import texish.testing.{
+  assertHas,
+  assertLacks,
+  assertListedInOrder as assertInOrder,
+  assertNear,
+  canvasOf,
+  ChosenFonts,
+  marksOn,
+  once,
+  runWith,
+  settled,
+  sheetTexts,
+  stopped,
+  styleOf,
+}
 
 private val terms = raw"""
   \use{book}
