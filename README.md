@@ -87,7 +87,7 @@ where none are given.
 
 This prints: Member of Parliament; Members of Parliament (MPs); MPs; Members of Parliament (MPs).
 
-`\resetterms` has every term begin again with its first use, and `\set acronymbychapter {on}` does so for abbreviations at each chapter of a [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md).
+`\resetterms` has every term begin again with its first use, and `\set acronymbychapter {on}` does so for abbreviations at each chapter of a [`book`](https://github.com/texish/book/blob/v1.0.0/README.md).
 
 ## The lists
 
