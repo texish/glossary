@@ -1,43 +1,44 @@
 // glossary — terms described once, marked where the text uses them, and collected at the back of the book with their
 // definitions; and abbreviations, written out where they are first used. A whole one:
 //
-//     \use{book}
-//     \use{glossary}
-//     \glossaryentry {compiler} {A program that turns source code into machine code.}
-//     \newacronym {doi} {DOI} {digital object identifier}
+//     \usepackage{book}
+//     \usepackage{glossary}
+//     \newglossaryentry{compiler}{name=compiler, description={A program that turns source code into machine code.}}
+//     \newacronym{doi}{DOI}{digital object identifier}
 //
 //     \mainmatter
 //     \chapter{Tools}
-//     A \term{compiler} reads source code. \Terms{compiler} differ. A \term{doi} names a paper for ever, and two \terms{doi}
-//     name two.
+//     A \gls{compiler} reads source code. \Glspl{compiler} differ. A \gls{doi} names a paper for ever, and two
+//     \glspl{doi} name two.
 //
 //     \backmatter
 //     \printacronyms
 //     \printglossary
 //
 // ---- Defining an entry ---------------------------------------------------------
-// \glossaryentry declares one term: its key, and its definition, a short paragraph that may hold markup. Before the key
-// may stand the term as printed, its plural, and the text it sorts by:
+// \newglossaryentry declares one term: its key, and in the second braces what is said of it, by name. That is the
+// description, a short paragraph that may hold markup, and where they are wanted the name, which is the term as printed,
+// its plural, and the text it sorts by:
 //
-//     \glossaryentry term:{native code} {nativecode} {Machine instructions …}
-//     \glossaryentry plural:indices {index} {…}
+//     \newglossaryentry{nativecode}{name=native code, description={Machine instructions …}}
+//     \newglossaryentry{index}{name=index, plural=indices, description={…}}
 //
-// The term is the key where none is given, the plural the term with an s, and the sort text the term. The definition is
+// The name is the key where none is given, the plural the name with an s, and the sort text the name. The description is
 // kept as written, as source, and read again where the glossary prints it, so the markup in it is set there and not here.
-// Keep the entries in a file of their own that the document includes before the first use, \include{terms.texish}; an entry
+// Keep the entries in a file of their own that the document includes before the first use, \input{terms}; an entry
 // must be declared before it is marked. Many documents may share one such file: that an entry is not used is no mistake, and
 // no list has it.
 //
 // ---- Marking a use -------------------------------------------------------------
-//     \term{compiler}    compiler           \Term{compiler}    Compiler, at the start of a sentence
-//     \terms{compiler}   compilers          \Terms{compiler}   Compilers
+//     \gls{compiler}     compiler           \Gls{compiler}     Compiler, at the start of a sentence
+//     \glspl{compiler}   compilers          \Glspl{compiler}   Compilers
 //
 // Every marked use files the key into the list `glossary`, whose page is learned when the page carrying it ships, exactly
 // as an index entry's is. The first use in the document is set in \termfirststyle (italic, as a textbook introduces a term)
 // and carries the label term:compiler, the target the glossary's "First used on page" refers to; every later use is set in
 // \termstyle (as the text around it).
 //
-// With glossaryindex on, every marked use also files an index entry for the term, under its sort text, so the index and the
+// With \set glossaryindex {true} every marked use also files an index entry for the term, under its sort text, so the index and the
 // glossary agree on where a term is.
 //
 // A key that was never declared prints ??key in bold, as an unresolved reference prints ??, and is warned of.
@@ -48,29 +49,29 @@
 // ---- Abbreviations -------------------------------------------------------------
 // \newacronym declares an abbreviation: its key, the short form and the long one.
 //
-//     \newacronym {doi} {DOI} {digital object identifier}
-//     \newacronym shortplural:{MPs} longplural:{Members of Parliament} {mp} {MP} {Member of Parliament}
+//     \newacronym{doi}{DOI}{digital object identifier}
+//     \newacronym[shortplural=MPs, longplural=Members of Parliament]{mp}{MP}{Member of Parliament}
 //
-// The plurals are the forms with an s where none are given, and sort:, the text it sorts by, the short form. It is marked as
-// a term is, with \term, \terms, \Term and \Terms. The first use prints the long form with the short one in brackets,
-// "digital object identifier (DOI)", and every later one "DOI". With acronymbychapter on every chapter begins anew, and
-// \resetterms does so wherever it stands. A heading and a caption have the short form, and leave the first use to the text.
+// The plurals are the forms with an s where none are given, and sort=, the text it sorts by, the short form. It is marked as
+// a term is, with \gls, \glspl, \Gls and \Glspl. The first use prints the long form with the short one in brackets,
+// "digital object identifier (DOI)", and every later one "DOI". With \set acronymbychapter {true} every chapter begins anew, and
+// \glsresetall does so wherever it stands. A heading and a caption have the short form, and leave the first use to the text.
 //
-// One form is printed whatever came before with form:, in all four commands, and counts as no first use:
+// One form is printed whatever came before with form=, in all four commands, and counts as no first use:
 //
-//     \term form:short {doi}     DOI
-//     \term form:long {doi}      digital object identifier
-//     \terms form:full {doi}     digital object identifiers (DOIs)
+//     \gls[form=short]{doi}     DOI
+//     \gls[form=long]{doi}      digital object identifier
+//     \glspl[form=full]{doi}    digital object identifiers (DOIs)
 //
-// \printacronyms sets the list of those used, under the heading \acronymsname, as \printglossary sets the terms. It gives no
-// pages unless pages:first or pages:all asks for them. The two lists are apart, and what is said below of how an entry looks
+// \printacronyms sets the list of those used, under the heading \acronymname, as \printglossary sets the terms. It gives no
+// pages unless pages=first or pages=all asks for them. The two lists are apart, and what is said below of how an entry looks
 // goes for both.
 //
 //   \acronymstyle            how a short form is set: as the text around it
 //   \acronymfirststyle       how the long form at a first use is set: as the text around it
-//   \acronymfulllayout long short
+//   \acronymfulllayout{long}{short}
 //                            the arrangement of the two together
-//   \acronymentrylayout short long pages
+//   \acronymentrylayout{short}{long}{pages}
 //                            how an entry of the list is arranged: the long forms stand in a column, beside the widest
 //                            of the short ones, and go on in it
 //   acronymcolumnwidth       how far in the column is; auto is by the widest short form
@@ -79,24 +80,24 @@
 // \printglossary opens with \glossaryheading (a section in an article, a chapter in a book, under the title \glossaryname,
 // both declared by the document and book packages) and sets, in sorted order, only the terms marked in this document, so a
 // part of a book published on its own carries only its own terms. Where none is marked it sets nothing, and is warned of.
-// The option pages: chooses which page is given:
+// The option pages= chooses which page is given:
 //
-//     \printglossary                 First used on page 4.
-//     \printglossary pages:all       Pages 4, 7–9.
-//     \printglossary pages:none      no page at all
+//     \printglossary                  First used on page 4.
+//     \printglossary[pages=all]       Pages 4, 7–9.
+//     \printglossary[pages=none]      no page at all
 //
-// and note: is text between the heading and the entries, in \printacronyms too, which looks as
+// and note= is text between the heading and the entries, in \printacronyms too, which looks as
 // \headnotestyle and its like in the document package say:
 //
-//     \printglossary note:{Terms in italics have entries of their own.}
+//     \printglossary[note=Terms in italics have entries of their own.]
 //
 // Like an index, the glossary appears once the document has been set through, since a
 // glossary of a document read once cannot know which terms it uses or where.
 //
-// The entries are in the order of the language, as those of an index are. With glossarygroups on they have the headings of
+// The entries are in the order of the language, as those of an index are. With \set glossarygroups {true} they have the headings of
 // an index too, É under E in English and Å after Z in Swedish:
 //
-//   glossarygroups           on: a heading over each group. off: none
+//   glossarygroups           whether there is a heading over each group, true or false
 //   glossarygroupabove       the space above it (8pt plus 3pt)
 //   \glossarygroupstyle      how it is set: as the headings of an index
 //   \glossarygrouplayout{letter}
@@ -111,34 +112,34 @@
 //                            change the other settings too
 //   \glossarytermstyle       how its term is set, over that: bold
 //   glossarytermsep          the space between the term and the definition (1em)
-//   \glossaryentrylayout word text pages
+//   \glossaryentrylayout{word}{text}{pages}
 //                            how it is arranged: the term, the definition, and the page numbers
-//                            alone, "4" or "4, 7–9", empty with pages:none
-//   \glossarypagenote pages  the words around the numbers, for a layout that wants them:
-//                            \glossaryfirstusename ("First used on page") for pages:first, else
+//                            alone, "4" or "4, 7–9", empty with pages=none
+//   \glossarypagenote{pages} the words around the numbers, for a layout that wants them:
+//                            \glossaryfirstusename ("First used on page") for pages=first, else
 //                            \glossarypagename ("Page") or \glossarypagesname ("Pages")
 
-\def termstyle {}
-\def termfirststyle {\itshape}
-\global\set acronymbychapter {off}
-\def acronymstyle {}
-\def acronymfirststyle {}
+\newcommand{\termstyle}{}
+\newcommand{\termfirststyle}{\itshape}
+\global\set acronymbychapter {false}
+\newcommand{\acronymstyle}{}
+\newcommand{\acronymfirststyle}{}
 \set acronymcolumnwidth {auto}
-\def acronymfulllayout long short {{\inplace\acronymfirststyle\long}\space({\inplace\acronymstyle\short})}
+\newcommand{\acronymfulllayout}[long, short]{{\inplace\acronymfirststyle\long}\space({\inplace\acronymstyle\short})}
 
-\global\set glossaryindex {off}
+\global\set glossaryindex {false}
 \set glossaryentryabove {4}
 \set glossaryentryhang {18}
-\def glossaryentrystyle {}
-\def glossarytermstyle {\bfseries}
-\def glossarytermsep {1em}
-\set glossarygroups {off}
+\newcommand{\glossaryentrystyle}{}
+\newcommand{\glossarytermstyle}{\bfseries}
+\newcommand{\glossarytermsep}{1em}
+\set glossarygroups {false}
 \set glossarygroupabove {8pt plus 3pt}
-\def glossarygroupstyle {\inplace\indexgroupstyle}
-\def glossarygrouplayout letter {\noindent{\inplace\glossarygroupstyle\letter}}
-\def glossaryfirstusename {First used on page}
-\def glossarypagename {Page}
-\def glossarypagesname {Pages}
+\newcommand{\glossarygroupstyle}{\inplace\indexgroupstyle}
+\newcommand{\glossarygrouplayout}[letter]{\noindent{\inplace\glossarygroupstyle\letter}}
+\newcommand{\glossaryfirstusename}{First used on page}
+\newcommand{\glossarypagename}{Page}
+\newcommand{\glossarypagesname}{Pages}
 
 // ---- What is known ---------------------------------------------------------------
 // Each is a map by the keys of the entries. An abbreviation has a term and a plural too, its short forms.
@@ -154,31 +155,34 @@
 \set glossaryPrinting {0}            // 1 while a list is set
 
 // ---- What is said of mistakes ------------------------------------------------------
-\def glossaryCheckSetting setting {
-  \set glossaryValue {\usename{\setting}}
-  \if {glossaryValue not in words("on off")}\error{\setting{} is on or off, not '\glossaryValue'}\fi
+\newcommand{\glossaryCheckSetting}[setting]{
+  \set glossaryValue {\UseName{\setting}}
+  \if {glossaryValue not in words("true false")}\error{\setting{} is true or false, not '\glossaryValue'}\fi
 }
-\def glossaryMeant key {
+\newcommand{\glossaryMeant}[key]{
   \if {size(glossaryTerms) = 0}, as nothing is described before it\else
     \set glossaryNear {\nearname{\key}{\keys{\glossaryTerms}}}
     \if {given(glossaryNear)}; did you mean '\glossaryNear'?\fi
   \fi
 }
-\def glossaryMissing command key {
+\newcommand{\glossaryMissing}[command, key]{
   \warning{\textbackslash\command: '\key' is not in the glossary\glossaryMeant{\key}}
   {\bfseries ??\key}
 }
 
 // ---- Defining ----------------------------------------------------------------------
-\def glossaryentry [term termGiven:] [plural:] [sort:] key text {
-  \glossaryDefine{glossaryentry}{\key}{\if {given(termGiven)}\termGiven\else\key\fi}{\plural}{\sort}{\detokenize{\text}}
+\newcommand{\newglossaryentry}[key, entry]{\onbehalf{newglossaryentry}{\glossaryNewEntry[\entry]{\key}}}
+\newcommand{\glossaryNewEntry}[name=, description=, plural=, sort=, key]{
+  \set glossaryText {\detokenize{\description}}
+  \if {not given(glossaryText)}\error{\textbackslash{}newglossaryentry: '\key' has no description; it is written \{name=…, description=\{…\}\}}\fi
+  \glossaryDefine{newglossaryentry}{\key}{\if {given(name)}\name\else\key\fi}{\plural}{\sort}{\glossaryText}
 }
-\def newacronym [shortplural:] [longplural:] [sort:] key short long {
+\newcommand{\newacronym}[shortplural=, longplural=, sort=, key, short, long]{
   \glossaryDefine{newacronym}{\key}{\short}{\shortplural}{\sort}{\detokenize{\long}}
   \global\mapset glossaryLongs {\key} {\long}
   \global\mapset glossaryLongPlurals {\key} {\if {given(longplural)}\longplural\else\long{}s\fi}
 }
-\def glossaryDefine command key word plural sort text {
+\newcommand{\glossaryDefine}[command, key, word, plural, sort, text]{
   \if {key in glossaryTexts}
     \if {glossaryTexts[key] != text}\warning{\textbackslash\command: '\key' is described twice; the later is used}\fi
   \fi
@@ -189,16 +193,16 @@
 }
 
 // ---- Marking -----------------------------------------------------------------------
-\def term [form:auto] key {\glossaryUse{term}{\form}{\key}{glossaryTerms}{glossaryLongs}{0}}
-\def terms [form:auto] key {\glossaryUse{terms}{\form}{\key}{glossaryPlurals}{glossaryLongPlurals}{0}}
-\def Term [form:auto] key {\glossaryUse{Term}{\form}{\key}{glossaryTerms}{glossaryLongs}{1}}
-\def Terms [form:auto] key {\glossaryUse{Terms}{\form}{\key}{glossaryPlurals}{glossaryLongPlurals}{1}}
-\def resetterms {\global\set glossaryUsed {\map{}}\global\set glossaryWrittenOut {\map{}}}
+\newcommand{\gls}[form=auto, key]{\glossaryUse{gls}{\form}{\key}{glossaryTerms}{glossaryLongs}{0}}
+\newcommand{\glspl}[form=auto, key]{\glossaryUse{glspl}{\form}{\key}{glossaryPlurals}{glossaryLongPlurals}{0}}
+\newcommand{\Gls}[form=auto, key]{\glossaryUse{Gls}{\form}{\key}{glossaryTerms}{glossaryLongs}{1}}
+\newcommand{\Glspl}[form=auto, key]{\glossaryUse{Glspl}{\form}{\key}{glossaryPlurals}{glossaryLongPlurals}{1}}
+\newcommand{\glsresetall}{\global\set glossaryUsed {\map{}}\global\set glossaryWrittenOut {\map{}}}
 
 // The word for a key is in the map `words`, and its long form, if it is an abbreviation, in `longs`.
-\def glossaryUse command form key words= longs= capital {
+\newcommand{\glossaryUse}[command, form, key, words: value, longs: value, capital]{
   \if {form not in words("auto short long full")}
-    \error{\textbackslash\command: form: is short, long or full, not '\form'}
+    \error{\textbackslash\command: form is short, long or full, not '\form'}
   \fi
   \if {key not in glossaryTerms}
     \glossaryMissing{\command}{\key}
@@ -214,14 +218,14 @@
     \fi
   \fi
 }
-\def glossaryCapital word capital {\if {capital = 1}\cat{\upcase{\head{\word}}}{\tail{\word}}\else\word\fi}
+\newcommand{\glossaryCapital}[word, capital]{\if {capital = 1}\cat{\MakeUppercase{\head{\word}}}{\tail{\word}}\else\word\fi}
 
 // A use is filed in the list of its kind, and the first of all has the label.
-\def glossaryFile key {
+\newcommand{\glossaryFile}[key]{
   \if {glossaryPrinting = 0}
-    \addcontentsline{\if {key in glossaryLongs}acronyms\else glossary\fi}{1}{\key}{\the{glossarySorts[key]}@\key}
+    \addlistentry{\if {key in glossaryLongs}acronyms\else glossary\fi}{1}{\key}{\the{glossarySorts[key]}@\key}
     \glossaryCheckSetting{glossaryindex}
-    \if {glossaryindex = "on"}\index{\the{glossarySorts[key]}@\the{glossaryTerms[key]}}\fi
+    \if {glossaryindex}\index{\the{glossarySorts[key]}@\the{glossaryTerms[key]}}\fi
     \if {key not in glossaryLabelled}
       \global\mapset glossaryLabelled {\key} {1}
       \label{term:\key}
@@ -229,8 +233,8 @@
   \fi
 }
 // Whether this is in a heading, which `document` knows.
-\def glossaryInHeading {\the{given(documentInHeading) and documentInHeading = 1}}
-\def glossaryTerm key {
+\newcommand{\glossaryInHeading}{\the{given(documentInHeading) and documentInHeading = 1}}
+\newcommand{\glossaryTerm}[key]{
   \if {glossaryPrinting > 0 or glossaryInHeading()}
     \glossaryWord
   \else
@@ -243,7 +247,7 @@
   \fi
 }
 // `short` is the short form as it is within the full one, where it has no capital of its own.
-\def glossaryAcronym form key short {
+\newcommand{\glossaryAcronym}[form, key, short]{
   \set glossaryForm {\form}
   \if {form = "auto"}
     \set glossaryForm {\glossaryFormNow{\key}}
@@ -255,22 +259,22 @@
 }
 // The form that an abbreviation has here, by what came before it: in the list it is written out only where the text has not
 // done so.
-\def glossaryFormNow key {
+\newcommand{\glossaryFormNow}[key]{
   \if {glossaryInHeading()}short\else
     \if {key not in glossaryWrittenOut}full\else
       \if {glossaryPrinting = 0 and glossaryWrittenOut[key] != glossaryChapter}full\else short\fi
     \fi
   \fi
 }
-\def glossaryChapter {
+\newcommand{\glossaryChapter}{
   \glossaryCheckSetting{acronymbychapter}
-  \if {acronymbychapter = "on"}\the{documentChaptersBegun}\else 0\fi
+  \if {acronymbychapter}\the{documentChaptersBegun}\else 0\fi
 }
 
 // ---- Printing ------------------------------------------------------------------
 // The page after a definition, the word tied to the number ("page~4", "Pages~4, 7–9") so the
 // number is never left alone at the start of a line.
-\def glossarypagenote pages {
+\newcommand{\glossarypagenote}[pages]{
   \if {glossaryPages = "first"}
     \glossaryfirstusename
   \else
@@ -278,16 +282,16 @@
   \fi
   ~\pages.
 }
-\def glossaryentrylayout word text pages {
-  \noindent{\inplace\glossarytermstyle\word}\hskip\glossarytermsep\text
+\newcommand{\glossaryentrylayout}[word, text, pages]{
+  \noindent{\inplace\glossarytermstyle\word}\hspace{\glossarytermsep}\text
   \if {given(pages)}\space\glossarypagenote{\pages}\fi
 }
-\def acronymentrylayout short long pages {
+\newcommand{\acronymentrylayout}[short, long, pages]{
   \set hangindent {\acronymcolumnwidth}
-  \noindent\hbox to:{acronymcolumnwidth}{{\inplace\glossarytermstyle\short}\hfil}\long
+  \noindent\hbox[to=acronymcolumnwidth]{{\inplace\glossarytermstyle\short}\hfil}\long
   \if {given(pages)}.\space\glossarypagenote{\pages}\fi
 }
-\def glossaryEntry lvl key disp pages {
+\newcommand{\glossaryEntry}[lvl, key, disp, pages]{
   \if {key in glossaryTerms}
     \par
     {
@@ -303,50 +307,50 @@
     }
   \fi
 }
-\def glossarySetEntry key pages {
-  \usename{\if {key in glossaryLongs}acronym\else glossary\fi{}entrylayout}{\the{glossaryTerms[key]}}{\scantokens{\trim{\the{glossaryTexts[key]}}}}{\pages}
+\newcommand{\glossarySetEntry}[key, pages]{
+  \UseName{\if {key in glossaryLongs}acronym\else glossary\fi{}entrylayout}{\the{glossaryTerms[key]}}{\scantokens{\trim{\the{glossaryTexts[key]}}}}{\pages}
 }
-\def glossaryLetter kind letter {
+\newcommand{\glossaryLetter}[kind, letter]{
   \par
   \addvspace\glossarygroupabove
   \headingset{\glossarygrouplayout{\indexgroupname{\kind}{\letter}}}
 }
 // Sees each line of a list before it is set: that there is one, and how wide the widest short form is.
-\def glossaryCount lvl key ttl pg {
+\newcommand{\glossaryCount}[lvl, key, ttl, pg]{
   \keep\set glossaryIsUsed {1}
   \if {key in glossaryLongs}
-    \setbox glossaryShortBox \hbox{\inplace\glossaryentrystyle\inplace\glossarytermstyle\the{glossaryTerms[key]}\hskip\glossarytermsep}
+    \setbox glossaryShortBox \hbox{\inplace\glossaryentrystyle\inplace\glossarytermstyle\the{glossaryTerms[key]}\hspace{\glossarytermsep}}
     \keep\set glossaryWidest = {max(glossaryWidest, wd("glossaryShortBox"))}
   \fi
 }
 
 // Sets a list with its heading, or says that it would be empty.
-\def glossaryList command list pages note what heading {
-  \if {not given(glossaryname)}\error{\textbackslash\command: the list is a part of a document; load \textbackslash{}use\{document\} or \textbackslash{}use\{book\}}\fi
+\newcommand{\glossaryList}[command, list, pages, note, what, heading]{
+  \if {not given(glossaryname)}\error{\textbackslash\command: the list is a part of a document; load \textbackslash{}usepackage\{document\} or \textbackslash{}usepackage\{book\}}\fi
   \if {pages not in words("first all none")}
-    \error{\textbackslash\command: pages: is first, all or none, not '\pages'}
+    \error{\textbackslash\command: pages is first, all or none, not '\pages'}
   \fi
   \glossaryCheckSetting{glossarygroups}
   {
     \set glossaryIsUsed {0}
     \set glossaryWidest {0}
-    \contentslist optional:on {\list}{glossaryCount}
+    \contentslist[optional]{\list}{glossaryCount}
     \if {glossaryIsUsed = 0}
-      \warning{\textbackslash\command: \what{} is marked in the text with \textbackslash{}term, so there is no list}
+      \warning{\textbackslash\command: \what{} is marked in the text with \textbackslash{}gls, so there is no list}
     \else
       \heading
       \documentHeadNote{\note}
       \set glossaryPrinting {1}
       \set glossaryPages {\pages}
       \if {acronymcolumnwidth = "auto"}\set acronymcolumnwidth = {glossaryWidest}\fi
-      \indexlist group:\if {glossarygroups = "on"}glossaryLetter\fi {\list}{glossaryEntry}
+      \indexlist[group={\if {glossarygroups}glossaryLetter\fi}]{\list}{glossaryEntry}
       \par
     \fi
   }
 }
-\def printglossary [pages:first] [note:] {
+\newcommand{\printglossary}[pages=first, note=]{
   \glossaryList{printglossary}{glossary}{\pages}{\note}{no term}{\glossaryheading}
 }
-\def printacronyms [pages:none] [note:] {
-  \glossaryList{printacronyms}{acronyms}{\pages}{\note}{no abbreviation}{{\def\glossaryname{\acronymsname}\glossaryheading}}
+\newcommand{\printacronyms}[pages=none, note=]{
+  \glossaryList{printacronyms}{acronyms}{\pages}{\note}{no abbreviation}{{\newcommand{\glossaryname}{\acronymname}\glossaryheading}}
 }

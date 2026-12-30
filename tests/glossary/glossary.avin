@@ -18,23 +18,23 @@ import texish.testing.{
 }
 
 private val terms = raw"""
-  \use{book}
-  \use{glossary}
-  \geometry twoside:off
-  \glossaryentry {compiler} {DEFCOMPILER reads \mono{source}.}
-  \glossaryentry term:{native code} {nativecode} {DEFNATIVE machine code.}
-  \glossaryentry term:actor plural:actores {actor} {DEFACTOR sends messages.}
-  \glossaryentry term:zebra sort:aardvark {zebra} {DEFZEBRA sorted first.}
-  \glossaryentry term:monad {monad} {DEFMONAD never used.}
-  \def termfirststyle {FIRST}
+  \usepackage{book}
+  \usepackage{glossary}
+  \geometry{twoside=false}
+  \newglossaryentry{compiler}{description={DEFCOMPILER reads \texttt{source}.}}
+  \newglossaryentry{nativecode}{name=native code, description={DEFNATIVE machine code.}}
+  \newglossaryentry{actor}{name=actor, plural=actores, description={DEFACTOR sends messages.}}
+  \newglossaryentry{zebra}{name=zebra, sort=aardvark, description={DEFZEBRA sorted first.}}
+  \newglossaryentry{monad}{name=monad, description={DEFMONAD never used.}}
+  \renewcommand{\termfirststyle}{FIRST}
   \mainmatter
   """
 
 private val uses = raw"""
   \chapter*{Intro}
-  A \term{compiler} makes \term{nativecode}. \Terms{compiler} again.
-  \eject
-  Later an \term{actor}, two \terms{actor}, \Term{nativecode} and a \term{zebra}.
+  A \gls{compiler} makes \gls{nativecode}. \Glspl{compiler} again.
+  \clearpage
+  Later an \gls{actor}, two \glspl{actor}, \Gls{nativecode} and a \gls{zebra}.
   """
 
 private manual(body: string, back: string = "\\printglossary") -> string =
@@ -61,10 +61,10 @@ glossaryList()
 
 @test("the glossary can give every page of a term, or none")
 glossaryPages()
-  val every = pagesOf(uses, "\\printglossary pages:all").last
+  val every = pagesOf(uses, "\\printglossary[pages=all]").last
   assertHas(every, "DEFCOMPILERreadssource.Page1.")
   assertHas(every, "DEFNATIVEmachinecode.Pages1–2.")
-  val none = pagesOf(uses, "\\printglossary pages:none").last
+  val none = pagesOf(uses, "\\printglossary[pages=none]").last
   assertHas(none, "DEFNATIVEmachinecode.")
   assertLacks(none, "Page")
   assertLacks(none, "Firstused")
@@ -72,18 +72,16 @@ glossaryPages()
 @test("a term nobody described is marked and said to be missing, and is not in the glossary")
 unknownTerm()
   val document =
-    settled(manual("\\chapter*{Intro}\nA \\term{nosuchkey} here, a \\term{compiler}.\n"))
+    settled(manual("\\chapter*{Intro}\nA \\gls{nosuchkey} here, a \\gls{compiler}.\n"))
   val pages = sheetTexts(document).filter(_ != "")
   assertHas(pages(0), "A??nosuchkeyhere")
   assertLacks(pages.last, "nosuchkey")
-  assert(
-    document.warnings.exists(_.message contains raw"\term: 'nosuchkey' is not in the glossary")
-  )
+  assert(document.warnings.exists(_.message contains raw"\gls: 'nosuchkey' is not in the glossary"))
 
 @test("with glossaryindex on, each use is in the index too")
 glossaryIndex()
   val index =
-    pagesOf(s"\\global\\set glossaryindex {on}\n$uses", "\\printglossary\n\\printindex").last
+    pagesOf(s"\\global\\set glossaryindex {true}\n$uses", "\\printglossary\n\\printindex").last
   assertHas(index, "Index")
   assertHas(index, "nativecode,1,2")
   assertHas(index, "zebra,2")
@@ -96,14 +94,14 @@ emptyGlossary()
     assertEq(sheetTexts(document).filter(_ != ""), ["IntroNoterms.1"])
     assertEq(
       document.warnings.map(_.message),
-      [s"\\$command: no $what is marked in the text with \\term, so there is no list"],
+      [s"\\$command: no $what is marked in the text with \\gls, so there is no list"],
     )
 
 @test("the optional parameters of a macro can be given by name where it is called")
 namedParameters()
   val source = raw"""
-    \def f [a:x] [b:y] t {<\a/\b/\t>}
-    \f b:2 a:{one two} {T} \f[q]{U} \f {V} \f a:k {W}
+    \newcommand{\f}[a=x, b=y, t]{<\a/\b/\t>}
+    \f[b=2, a=one two]{T} \f[q]{U} \f {V} \f[a=k]{W}
     \f note:z
     """
   val text = sheetTexts(settled(source)).mkString("")
@@ -114,12 +112,12 @@ namedParameters()
 @test("a term breaks at its space, which is a space, and is not hyphenated there")
 termBreaksAtSpace()
   val source = raw"""
-    \use{book}
-    \use{glossary}
-    \glossaryentry term:{standard input} {si} {The input.}
+    \usepackage{book}
+    \usepackage{glossary}
+    \newglossaryentry{si}{name=standard input, description={The input.}}
     \mainmatter
     \chapter*{X}
-    \parbox{60pt}{Programs read \term{si} and \term{si} and \term{si} again and again.}
+    \parbox{60pt}{Programs read \gls{si} and \gls{si} and \gls{si} again and again.}
     """
   val drawn = settled(source).pages.flatMap(sheet -> canvasOf(sheet).texts)
   val words = drawn.map(_.0)
@@ -132,12 +130,15 @@ termBreaksAtSpace()
 
 @test("the first use of a term and the later ones each have a style")
 useStyles()
-  val source = "\\use{book}\\use{glossary}\\glossaryentry {word} {A.}\n"
-  val uses = "\\term{word}, \\terms{word}"
+  val source =
+    "\\usepackage{book}\\usepackage{glossary}\\newglossaryentry{word}{description={A.}}\n"
+  val uses = "\\gls{word}, \\glspl{word}"
   val plain = once(source + uses, fonts = ChosenFonts())
   assertEq((styleOf(plain, "word"), styleOf(plain, "words")), ("italic", ""))
   val run = once(
-    source + "\\def termfirststyle {\\bfseries}\\def termstyle {\\scshape}\n" + uses,
+    source
+      + "\\renewcommand{\\termfirststyle}{\\bfseries}\\renewcommand{\\termstyle}{\\scshape}\n"
+      + uses,
     fonts = ChosenFonts(),
   )
   assertEq((styleOf(run, "word"), styleOf(run, "words")), ("bold", "smallcaps"))
@@ -146,17 +147,17 @@ useStyles()
 entryStyles()
   look(settings: string) -> Vector[(string, real)]
     val run = once(
-      s"\\use{book}\\use{glossary}\\glossaryentry {word} {Defined.}\n$settings\n\\set glossaryPages {none}\\glossaryEntry{1}{word}{}{}\nAfter",
+      s"\\usepackage{book}\\usepackage{glossary}\\newglossaryentry{word}{description={Defined.}}\n$settings\n\\set glossaryPages {none}\\glossaryEntry{1}{word}{}{}\nAfter",
       fonts = ChosenFonts(),
     )
     ["word", "Defined", "After"].map(mark -> (styleOf(run, mark), runWith(run, mark).font.size))
   assertEq(look(""), [("bold", 10.0), ("", 10.0), ("", 10.0)])
   assertEq(
-    look(raw"\def glossaryentrystyle {\fontsize{8}}"),
+    look(raw"\renewcommand{\glossaryentrystyle}{\fontsize{8}}"),
     [("bold", 8.0), ("", 8.0), ("", 10.0)],
   )
   assertEq(
-    look(raw"\def glossarytermstyle {\itshape}"),
+    look(raw"\renewcommand{\glossarytermstyle}{\itshape}"),
     [("italic", 10.0), ("", 10.0), ("", 10.0)],
   )
 
@@ -187,7 +188,7 @@ entrySpaces()
 
 @test("a layout is given the term, the definition, and the numbers of the pages alone")
 entryLayout()
-  val layout = raw"\def glossaryentrylayout word text pages {\leftline{\word=\if {given(pages)}\pages\else none\fi}\noindent\text}"
+  val layout = raw"\renewcommand{\glossaryentrylayout}[word, text, pages]{\leftline{\word=\if {given(pages)}\pages\else none\fi}\noindent\text}"
   back(options: string) -> string = pagesOf(layout + uses, s"\\printglossary$options").last
   assertHas(back(""), "compiler=1DEFCOMPILERreadssource.")
   assertHas(back(" pages:all"), "nativecode=1–2DEFNATIVEmachinecode.")
@@ -195,16 +196,16 @@ entryLayout()
 
 @test("the words around the pages of an entry can be in another language")
 entryWords()
-  val words = raw"\def glossaryfirstusename {Voir page}\def glossarypagename {Seite}\def glossarypagesname {Seiten}"
+  val words = raw"\renewcommand{\glossaryfirstusename}{Voir page}\renewcommand{\glossarypagename}{Seite}\renewcommand{\glossarypagesname}{Seiten}"
   assertHas(pagesOf(words + uses).last, "DEFCOMPILERreadssource.Voirpage1.")
-  val every = pagesOf(words + uses, "\\printglossary pages:all").last
+  val every = pagesOf(words + uses, "\\printglossary[pages=all]").last
   assertHas(every, "DEFCOMPILERreadssource.Seite1.")
   assertHas(every, "DEFNATIVEmachinecode.Seiten1–2.")
 
 private val short = raw"""
-  \newacronym {doi} {DOI} {digital object identifier}
-  \newacronym shortplural:{MPs} longplural:{Members of Parliament} {mp} {MP} {Member of Parliament}
-  \newacronym {url} {URL} {uniform resource locator}
+  \newacronym{doi}{DOI}{digital object identifier}
+  \newacronym[shortplural=MPs, longplural=Members of Parliament]{mp}{MP}{Member of Parliament}
+  \newacronym{url}{URL}{uniform resource locator}
   """
 
 private bookOf(body: string, back: string = "\\printacronyms") -> Vector[string] =
@@ -212,23 +213,23 @@ private bookOf(body: string, back: string = "\\printacronyms") -> Vector[string]
 
 @test("an abbreviation is written out at its first use, with the short form in brackets")
 acronymUses()
-  val page = bookOf(raw"\chapter*{Intro}A \term{doi}, a \term{doi}, \terms{doi}, \Terms{mp}, \terms{mp} and an \term{mp}.")(0)
+  val page = bookOf(raw"\chapter*{Intro}A \gls{doi}, a \gls{doi}, \glspl{doi}, \Glspl{mp}, \glspl{mp} and an \gls{mp}.")(0)
   assertHas(page, "Adigitalobjectidentifier(DOI),aDOI,DOIs,MembersofParliament(MPs),MPsandanMP.")
 
 @test("an abbreviation is written out once, or once in each chapter")
 acronymChapters()
-  val body = raw"\chapter{One}A \term{doi}. A \term{doi}.\chapter*{Two}B \term{doi}. B \term{doi}."
+  val body = raw"\chapter{One}A \gls{doi}. A \gls{doi}.\chapter*{Two}B \gls{doi}. B \gls{doi}."
   val once = bookOf(body).mkString("|")
   assertHas(once, "Adigitalobjectidentifier(DOI).ADOI.")
   assertHas(once, "BDOI.BDOI.")
-  val each = bookOf(s"\\global\\set acronymbychapter {on}$body").mkString("|")
+  val each = bookOf(s"\\global\\set acronymbychapter {true}$body").mkString("|")
   assertHas(each, "Bdigitalobjectidentifier(DOI).BDOI.")
-  val again = bookOf(raw"\chapter*{One}A \term{doi}.\resetterms{} B \term{doi}.")(0)
+  val again = bookOf(raw"\chapter*{One}A \gls{doi}.\glsresetall{} B \gls{doi}.")(0)
   assertHas(again, "Bdigitalobjectidentifier(DOI).")
 
 @test("each form of an abbreviation can be asked for, and is no first use")
 acronymForms()
-  val body = raw"\chapter*{Intro}\term form:short {doi}, \terms form:short {doi}, \term form:long {doi}, \terms form:long {mp}, \term form:full {mp}, \terms form:full {mp}; \term{doi}."
+  val body = raw"\chapter*{Intro}\gls[form=short]{doi}, \glspl[form=short]{doi}, \gls[form=long]{doi}, \glspl[form=long]{mp}, \gls[form=full]{mp}, \glspl[form=full]{mp}; \gls{doi}."
   val page = bookOf(body)(0)
   assertHas(
     page,
@@ -238,8 +239,8 @@ acronymForms()
 @test("the abbreviations used are listed, apart from the terms, with their pages")
 acronymList()
   val pages = bookOf(
-    raw"\chapter*{Intro}\term{mp} and \term{doi} and a \term{compiler}.\eject\term{doi}",
-    "\\printacronyms pages:all\n\\printglossary",
+    raw"\chapter*{Intro}\gls{mp} and \gls{doi} and a \gls{compiler}.\clearpage\gls{doi}",
+    "\\printacronyms[pages=all]\n\\printglossary",
   )
   val list = pages(pages.length - 2)
   assertInOrder(list, ["Abbreviations", "DOIdigitalobjectidentifier", "MPMemberofParliament"])
@@ -248,16 +249,16 @@ acronymList()
   assertLacks(list, "DEFCOMPILER")
   assertHas(pages.last, "DEFCOMPILER")
   assertLacks(pages.last, "DOI")
-  assertLacks(bookOf("\\chapter*{Intro}\\term{doi}").last, "Page")
+  assertLacks(bookOf("\\chapter*{Intro}\\gls{doi}").last, "Page")
 
 @test("a heading and a caption have the short form, and the first use is left to the text")
 acronymInHeading()
   val body = raw"""
     \tableofcontents
-    \chapter{The \term{doi}}
-    \section{A \term{doi} and a \term{compiler}}
-    \begin{figure}\caption{One \term{doi}}\end{figure}
-    Text \term{doi} and \term{compiler}.
+    \chapter{The \gls{doi}}
+    \section{A \gls{doi} and a \gls{compiler}}
+    \begin{figure}\caption{One \gls{doi}}\end{figure}
+    Text \gls{doi} and \gls{compiler}.
     """
   val document = settled(manual(s"$short$body", "\\printacronyms"))
   val text = sheetTexts(document).mkString("|")
@@ -272,8 +273,8 @@ acronymInHeading()
 acronymInShortTitle()
   val body = raw"""
     \tableofcontents
-    \chapter[Of \term{doi}]{A longer title}
-    Text \term{doi}.
+    \chapter[Of \gls{doi}]{A longer title}
+    Text \gls{doi}.
     """
   val text = sheetTexts(settled(manual(s"$short$body", "\\printacronyms"))).mkString("|")
   assertHas(text, "OfDOI")
@@ -283,11 +284,11 @@ acronymInShortTitle()
 @test("a term met only in the glossary itself is not used")
 usesInTheGlossary()
   val body = raw"""
-    \glossaryentry {parser} {DEFPARSER part of a \term{compiler}, a \term{monad} and a \term{doi}.}
+    \newglossaryentry{parser}{description={DEFPARSER part of a \gls{compiler}, a \gls{monad} and a \gls{doi}.}}
     \chapter*{Intro}
-    A \term{parser} and a \term{compiler}.
+    A \gls{parser} and a \gls{compiler}.
     """
-  val back = pagesOf(s"$short$body", "\\printglossary pages:all").last
+  val back = pagesOf(s"$short$body", "\\printglossary[pages=all]").last
   assertHas(back, "partofacompiler,amonadandadigitalobjectidentifier(DOI).Page1.")
   assertHas(back, "DEFCOMPILERreadssource.Page1.")
   assertLacks(back, "DEFMONAD")
@@ -295,44 +296,46 @@ usesInTheGlossary()
 @test("an abbreviation nobody declared is marked and warned of")
 unknownAcronym()
   val document =
-    settled(manual("\\chapter*{Intro}\\term form:short {compiler} and \\term form:long {no}.", ""))
+    settled(manual("\\chapter*{Intro}\\gls[form=short]{compiler} and \\gls[form=long]{no}.", ""))
   assertHas(sheetTexts(document).mkString(""), "FIRSTcompilerand??no")
 
 private val accented = raw"""
-  \glossaryentry {zon} {DEFZON.}
-  \glossaryentry {eel} {DEFEEL.}
-  \glossaryentry {ember} {DEFEMBER.}
-  \glossaryentry term:élan {elan} {DEFELAN.}
-  \glossaryentry term:ål {al} {DEFAL.}
-  \glossaryentry term:{7up} {seven} {DEFSEVEN.}
-  \glossaryentry term:{The Ark} sort:Ark {ark} {DEFARK.}
-  \newacronym {ects} {ÉCTS} {credits}
-  \newacronym {eu} {EU} {union}
+  \newglossaryentry{zon}{description={DEFZON.}}
+  \newglossaryentry{eel}{description={DEFEEL.}}
+  \newglossaryentry{ember}{description={DEFEMBER.}}
+  \newglossaryentry{elan}{name=élan, description={DEFELAN.}}
+  \newglossaryentry{al}{name=ål, description={DEFAL.}}
+  \newglossaryentry{seven}{name=7up, description={DEFSEVEN.}}
+  \newglossaryentry{ark}{name=The Ark, sort=Ark, description={DEFARK.}}
+  \newacronym{ects}{ÉCTS}{credits}
+  \newacronym{eu}{EU}{union}
   \chapter*{Intro}
-  \term{zon} \term{eel} \term{ember} \term{elan} \term{al} \term{seven} \term{ark} \term{ects} \term{eu}
+  \gls{zon} \gls{eel} \gls{ember} \gls{elan} \gls{al} \gls{seven} \gls{ark} \gls{ects} \gls{eu}
   """
 
 @test("a glossary has the headings of an index where they are asked for, in its language")
 glossaryGroups()
-  back(settings: string, list: string = "\\printglossary pages:none") -> string =
+  back(settings: string, list: string = "\\printglossary[pages=none]") -> string =
     pagesOf(settings + accented, list).last
   val plain = back("")
   assertInOrder(plain, ["7up", "ål", "TheArk", "eel", "élan", "ember", "zon"])
   assertLacks(plain, "Numbers")
-  val groups = "\\set glossarygroups {on}"
+  val groups = "\\set glossarygroups {true}"
   assertHas(
     back(groups),
     "Numbers7upDEFSEVEN.AålDEFAL.TheArkDEFARK.EeelDEFEEL.élanDEFELAN.emberDEFEMBER.ZzonDEFZON.",
   )
   assertHas(back(groups + "\\set sortlanguage {sv}"), "ZzonDEFZON.ÅålDEFAL.")
-  assertHas(back(groups + "\\def indexnumbersname {Chiffres}"), "Chiffres7up")
+  assertHas(back(groups + "\\renewcommand{\\indexnumbersname}{Chiffres}"), "Chiffres7up")
   assertHas(back(groups, "\\printacronyms"), "EÉCTScreditsEUunion")
 
 @test("the heading of a group in a glossary has a style, a layout and a space above")
 glossaryGroupLook()
-  val groups = "\\set glossarygroups {on}"
+  val groups = "\\set glossarygroups {true}"
   val laid =
-    pagesOf(groups + raw"\def glossarygrouplayout letter {\leftline{<\letter>}}" + accented).last
+    pagesOf(groups
+      + raw"\renewcommand{\glossarygrouplayout}[letter]{\leftline{<\letter>}}"
+      + accented).last
   assertHas(laid, "<E>eel")
   height(settings: string) -> real
     val places = marksOn(settled(manual(groups + settings + accented)).pages.last)
@@ -349,14 +352,14 @@ glossaryGroupLook()
 @test("a glossary and a list of abbreviations may have a note under the heading")
 glossaryNote()
   val back = pagesOf(
-    short + uses + raw"\term{doi}",
-    raw"\printglossary pages:none note:{See the index too.}\printacronyms note:{Short forms.}",
+    short + uses + raw"\gls{doi}",
+    raw"\printglossary[pages=none, note=See the index too.]\printacronyms[note=Short forms.]",
   )
   assertHas(back(back.length - 2), "GlossarySeetheindextoo.")
   assertHas(back.last, "AbbreviationsShortforms.DOIdigital")
   val bracketed = pagesOf(
-    short + uses + raw"\term{doi}",
-    raw"\printglossary pages:none note:{See the index too.}\printacronyms pages:none note:{Short forms.}",
+    short + uses + raw"\gls{doi}",
+    raw"\printglossary[pages=none, note=See the index too.]\printacronyms[pages=none, note=Short forms.]",
   )
   assertEq(bracketed, back)
 
@@ -367,37 +370,37 @@ private glossaryWarnings(body: string, back: string = "") -> Vector[string] =
 @test("a key that is nearly another is asked about, by the command that was written")
 nearlyAKey()
   assertEq(
-    glossaryWarnings(raw"\Terms{compilr} and \term form:short {Doi} and \terms{nosuchkey}."),
+    glossaryWarnings(raw"\Glspl{compilr} and \gls[form=short]{Doi} and \glspl{nosuchkey}."),
     [
-      raw"\Terms: 'compilr' is not in the glossary; did you mean 'compiler'?",
-      raw"\term: 'Doi' is not in the glossary; did you mean 'doi'?",
-      raw"\terms: 'nosuchkey' is not in the glossary",
+      raw"\Glspl: 'compilr' is not in the glossary; did you mean 'compiler'?",
+      raw"\gls: 'Doi' is not in the glossary; did you mean 'doi'?",
+      raw"\glspl: 'nosuchkey' is not in the glossary",
     ],
   )
-  val bare = settled("\\use{document}\\use{glossary}\\term{word}")
+  val bare = settled("\\usepackage{document}\\usepackage{glossary}\\gls{word}")
   assertEq(
     bare.warnings.map(_.message),
-    [raw"\term: 'word' is not in the glossary, as nothing is described before it"],
+    [raw"\gls: 'word' is not in the glossary, as nothing is described before it"],
   )
 
 @test("a form there is not stops the document, and a term that is no abbreviation has none")
 wrongForms()
   assertEq(
-    stopped(manual(raw"\term form:brief {compiler}")),
-    raw"\term: form: is short, long or full, not 'brief'",
+    stopped(manual(raw"\gls[form=brief]{compiler}")),
+    raw"\gls: form is short, long or full, not 'brief'",
   )
-  val document = settled(manual(raw"\chapter*{Intro}A \Term form:long {compiler}.", ""))
+  val document = settled(manual(raw"\chapter*{Intro}A \Gls[form=long]{compiler}.", ""))
   assertHas(sheetTexts(document).mkString(""), "AFIRSTCompiler.")
   assertEq(
     document.warnings.map(_.message),
-    [raw"\Term: 'compiler' is no abbreviation, and has no long form"],
+    [raw"\Gls: 'compiler' is no abbreviation, and has no long form"],
   )
 
 @test("a form that is asked for may begin a sentence")
 formsWithCapitals()
   assertHas(
     bookOf(
-      raw"\chapter*{Intro}\Term form:full {doi}. \Terms form:long {doi}. \Term form:short {mp}."
+      raw"\chapter*{Intro}\Gls[form=full]{doi}. \Glspl[form=long]{doi}. \Gls[form=short]{mp}."
     )(0),
     "Digitalobjectidentifier(DOI).Digitalobjectidentifiers.MP.",
   )
@@ -405,50 +408,50 @@ formsWithCapitals()
 @test("an entry described twice is warned of where the two differ")
 describedTwice()
   assertEq(
-    glossaryWarnings(raw"\glossaryentry {compiler} {Another.}\glossaryentry {nut} {A.}\glossaryentry {nut} {A.}\newacronym {doi} {DOI} {other}"),
+    glossaryWarnings(raw"\newglossaryentry{compiler}{description={Another.}}\newglossaryentry{nut}{description={A.}}\newglossaryentry{nut}{description={A.}}\newacronym{doi}{DOI}{other}"),
     [
-      raw"\glossaryentry: 'compiler' is described twice; the later is used",
+      raw"\newglossaryentry: 'compiler' is described twice; the later is used",
       raw"\newacronym: 'doi' is described twice; the later is used",
     ],
   )
 
 @test("the pages of a glossary, and its settings, are of the words there are")
 wrongPages()
-  val body = "\\chapter*{Intro}\\term{compiler}"
+  val body = "\\chapter*{Intro}\\gls{compiler}"
   assertEq(
-    stopped(manual(body, raw"\printglossary pages:some")),
-    raw"\printglossary: pages: is first, all or none, not 'some'",
+    stopped(manual(body, raw"\printglossary[pages=some]")),
+    raw"\printglossary: pages is first, all or none, not 'some'",
   )
   for setting in ["glossarygroups", "glossaryindex"]
     assertEq(
       stopped(manual(s"\\global\\set $setting {1}$body")),
-      s"$setting is on or off, not '1'",
+      s"$setting is true or false, not '1'",
     )
   assertEq(
     stopped(manual(
-      raw"\global\set acronymbychapter {yes}\newacronym {doi} {DOI} {long}\chapter*{A}\term{doi}"
+      raw"\global\set acronymbychapter {yes}\newacronym{doi}{DOI}{long}\chapter*{A}\gls{doi}"
     )),
-    "acronymbychapter is on or off, not 'yes'",
+    "acronymbychapter is true or false, not 'yes'",
   )
 
 @test("a term that is described and never used is no mistake")
 unusedQuietly()
-  assertEq(glossaryWarnings(raw"A \term{compiler}.", "\\printglossary"), [])
+  assertEq(glossaryWarnings(raw"A \gls{compiler}.", "\\printglossary"), [])
 
 @test("a term in the definition of another is itself, whatever a layout calls what it is given")
 termInLayout()
-  val layout = raw"\def glossaryentrylayout term text pages {\noindent<\term>\text}"
+  val layout = raw"\renewcommand{\glossaryentrylayout}[term, text, pages]{\noindent<\term>\text}"
   val body =
-    raw"\glossaryentry {parser} {Part of a \term{compiler}.}\chapter*{Intro}A \term{parser}."
+    raw"\newglossaryentry{parser}{description={Part of a \gls{compiler}.}}\chapter*{Intro}A \gls{parser}."
   assertHas(pagesOf(layout + body).last, "<parser>Partofacompiler.")
 
 @test("a term may be used without `document`")
 termAlone()
-  assertEq(stopped(raw"\use{glossary}\glossaryentry {a}{b}\term{a}"), "")
+  assertEq(stopped(raw"\usepackage{glossary}\newglossaryentry{a}{description={b}}\gls{a}"), "")
 
 @test("a list without `document` is an error that asks for it")
 listAlone()
   assertEq(
-    stopped(raw"\use{glossary}\newacronym {doi} {DOI} {long}\term{doi}\printacronyms"),
-    raw"\printacronyms: the list is a part of a document; load \use{document} or \use{book}",
+    stopped(raw"\usepackage{glossary}\newacronym{doi}{DOI}{long}\gls{doi}\printacronyms"),
+    raw"\printacronyms: the list is a part of a document; load \usepackage{document} or \usepackage{book}",
   )
