@@ -20,7 +20,7 @@ import texish.testing.{
 private val terms = raw"""
   \usepackage{book}
   \usepackage{glossary}
-  \geometry{twoside=false}
+  \geometry{twoside=false, margin=1in}
   \newglossaryentry{compiler}{description={DEFCOMPILER reads \texttt{source}.}}
   \newglossaryentry{nativecode}{name=native code, description={DEFNATIVE machine code.}}
   \newglossaryentry{actor}{name=actor, plural=actores, description={DEFACTOR sends messages.}}

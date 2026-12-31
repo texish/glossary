@@ -131,7 +131,7 @@ The \gls{tide} is out.
 | `\acronymentrylayout{short}{long}{pages}` | an entry of the abbreviations | the long forms in a column |
 | `acronymcolumnwidth` | how far in that column is; `auto` is by the widest short form | `auto` |
 | `glossarygroups` | `true`: the letters stand over their groups | `false` |
-| `glossarygroupabove`, `\glossarygroupstyle`, `\glossarygrouplayout{letter}` | the space above a letter, its look and arrangement | 8pt plus 3pt; as in an index |
+| `glossarygroupabove`, `\glossarygroupstyle`, `\glossarygrouplayout{letter}` | the space above a letter, its look and arrangement | as in an index |
 | `\glossaryname`, `\acronymname` | the headings | Glossary, Abbreviations |
 
 The order is that of the language, as in [an index](https://github.com/texish/texish/blob/v0.0.5/docs/reference/packages/document.md#the-index). The look of the note is that of `\headnotestyle` in `document`.

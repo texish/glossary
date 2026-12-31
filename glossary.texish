@@ -98,7 +98,7 @@
 // an index too, É under E in English and Å after Z in Swedish:
 //
 //   glossarygroups           whether there is a heading over each group, true or false
-//   glossarygroupabove       the space above it (8pt plus 3pt)
+//   glossarygroupabove       the space above it (that of an index)
 //   \glossarygroupstyle      how it is set: as the headings of an index
 //   \glossarygrouplayout{letter}
 //                            the arrangement of it. The words for entries that begin with no letter
@@ -134,7 +134,7 @@
 \newcommand{\glossarytermstyle}{\bfseries}
 \newcommand{\glossarytermsep}{1em}
 \set glossarygroups {false}
-\set glossarygroupabove {8pt plus 3pt}
+\newcommand{\glossarygroupabove}{\indexgroupabove}
 \newcommand{\glossarygroupstyle}{\inplace\indexgroupstyle}
 \newcommand{\glossarygrouplayout}[letter]{\noindent{\inplace\glossarygroupstyle\letter}}
 \newcommand{\glossaryfirstusename}{First used on page}
