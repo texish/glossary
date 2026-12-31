@@ -191,8 +191,8 @@ entryLayout()
   val layout = raw"\renewcommand{\glossaryentrylayout}[word, text, pages]{\leftline{\word=\if {given(pages)}\pages\else none\fi}\noindent\text}"
   back(options: string) -> string = pagesOf(layout + uses, s"\\printglossary$options").last
   assertHas(back(""), "compiler=1DEFCOMPILERreadssource.")
-  assertHas(back(" pages:all"), "nativecode=1–2DEFNATIVEmachinecode.")
-  assertHas(back(" pages:none"), "compiler=noneDEFCOMPILERreadssource.")
+  assertHas(back("[pages=all]"), "nativecode=1–2DEFNATIVEmachinecode.")
+  assertHas(back("[pages=none]"), "compiler=noneDEFCOMPILERreadssource.")
 
 @test("the words around the pages of an entry can be in another language")
 entryWords()
